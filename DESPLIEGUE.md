@@ -2,7 +2,7 @@
 
 ## Aiven MySQL
 
-En Aiven Console elige MySQL con el plan Free. Usa la base de servicio `defaultdb`. En una terminal del backend configura `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME=defaultdb`, `DB_TLS=1` y el certificado CA del servicio en `DB_CA_PEM`. Ejecuta `node --env-file-if-exists=.env inicializar-db.js` para crear el esquema y cargar el catálogo inicial. Para una cuenta de administración nueva ejecuta `npm run admin` con `MIFFY_ADMIN_EMAIL` y `MIFFY_ADMIN_PASSWORD` definidos en la terminal.
+Aiven retiró MySQL Free. Su plan Developer cuesta US$5 al mes. Para un despliegue gratuito con MySQL, usa un proveedor compatible con MySQL y configura el nombre de base asignado. Si usas una instancia MySQL de Aiven, la base predeterminada es `defaultdb`. En una terminal del backend configura `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME=defaultdb`, `DB_TLS=1` y el certificado CA del servicio en `DB_CA_PEM`. Ejecuta `node --env-file-if-exists=.env inicializar-db.js` para crear el esquema y cargar el catálogo inicial. Para una cuenta de administración nueva ejecuta `npm run admin` con `MIFFY_ADMIN_EMAIL` y `MIFFY_ADMIN_PASSWORD` definidos en la terminal.
 
 ## Render
 
