@@ -45,12 +45,47 @@ export async function logs(req,res){
 export async function report(req,res){
  const [rows]=await pool.query('SELECT nombre,categoria,precio,stock FROM productos WHERE eliminado_en IS NULL ORDER BY categoria,nombre');
  res.attachment('Miffy-inventario.pdf');res.type('pdf');
- const doc=new PDFDocument({margin:45});doc.pipe(res);
- doc.fillColor('#82394d').fontSize(27).text('Miffy Shop');
- doc.fillColor('#221418').fontSize(17).text('Inventario activo');
- doc.moveDown(.5).fontSize(10).text('Generado: '+new Intl.DateTimeFormat('es-BO',{dateStyle:'long',timeZone:'America/La_Paz'}).format(new Date()));
- doc.moveDown().text('Productos: '+rows.length+'   |   Unidades: '+rows.reduce((n,p)=>n+p.stock,0));
- doc.moveDown();
- for(const p of rows)doc.fontSize(11).text(p.nombre+' • '+p.categoria+' • Bs '+Number(p.precio).toFixed(2)+' • '+p.stock+' unidades',{paragraphGap:7});
+
+ const doc=new PDFDocument({size:'A4',margin:40,bufferPages:true});
+ doc.info.Title='Miffy Shop | Inventario activo';
+ doc.pipe(res);
+ const plum='#382541',berry='#992C59',muted='#625769',left=40,width=515;
+ const amount=new Intl.NumberFormat('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const generated=new Intl.DateTimeFormat('es-BO',{dateStyle:'long',timeZone:'America/La_Paz'}).format(new Date());
+ function header(){
+  doc.roundedRect(left,36,width,118,14).fill(plum);
+  doc.font('Helvetica-Bold').fontSize(13).fillColor('#F6C7D9').text('MIFFY SHOP',58,54);
+  doc.fontSize(32).fillColor('#FFFFFF').text('Inventario activo',58,76);
+  doc.font('Helvetica').fontSize(10).fillColor('#F4E9FF').text(generated,60,125);
+  const cards=[['Productos activos',rows.length],['Unidades en stock',rows.reduce((total,row)=>total+Number(row.stock),0)],['Valor del inventario','Bs '+amount.format(rows.reduce((total,row)=>total+Number(row.precio)*row.stock,0))]];
+  cards.forEach(([label,value],index)=>{
+   const x=left+index*174;
+   doc.roundedRect(x,171,166,57,9).fill(['#F4E7FA','#FDE9DE','#F9DFEB'][index]);
+   doc.font('Helvetica').fontSize(9).fillColor(muted).text(label,x+11,184);
+   doc.font('Helvetica-Bold').fontSize(14).fillColor(plum).text(String(value),x+11,200,{width:144,lineBreak:false});
+  });
+  doc.roundedRect(left,245,width,25,6).fill(berry);
+  doc.font('Helvetica-Bold').fontSize(10).fillColor('#FFFFFF');
+  [['Producto',52],['Categoría',300],['Precio',408],['Stock',498]].forEach(([label,x])=>doc.text(label,x,253,{lineBreak:false}));
+ }
+ header();
+ let y=274;
+ for(const [index,p] of rows.entries()){
+  if(y+36>765){doc.addPage();header();y=274;}
+  doc.roundedRect(left,y,width,33,5).fill(index%2?'#FBF6F9':'#F3EEF8');
+  doc.font('Helvetica-Bold').fontSize(10).fillColor(plum).text(p.nombre,52,y+7,{width:235,height:23,ellipsis:true});
+  doc.font('Helvetica').fillColor(muted).text(p.categoria==='ropa'?'Ropa':'Maquillaje',300,y+11,{lineBreak:false});
+  doc.text('Bs '+amount.format(p.precio),391,y+11,{width:70,align:'right',lineBreak:false});
+  doc.font('Helvetica-Bold').fillColor(p.stock?plum:berry).text(String(p.stock),489,y+11,{width:45,align:'right',lineBreak:false});
+  y+=37;
+ }
+ if(!rows.length)doc.fillColor(muted).text('El inventario todavía no tiene productos activos.',52,y+12);
+ const pages=doc.bufferedPageRange();
+ for(let index=0;index<pages.count;index++){
+  doc.switchToPage(pages.start+index);
+  doc.moveTo(left,778).lineTo(left+width,778).strokeColor('#E7DCE9').stroke();
+  doc.font('Helvetica').fontSize(9).fillColor(muted).text('Miffy Shop  |  Inventario',left,784,{width:250,lineBreak:false});
+  doc.text('Página '+(index+1)+' de '+pages.count,380,784,{width:175,align:'right',lineBreak:false});
+ }
  doc.end();
 }

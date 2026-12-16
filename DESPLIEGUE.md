@@ -13,3 +13,11 @@ Conecta el repositorio a un Web Service Free. El archivo `render.yaml` define `B
 Importa el mismo repositorio como proyecto Vite en plan Hobby. Selecciona `Frontend` como directorio raíz. Comprueba que el destino de `/api/:path*` en `Frontend/vercel.json` coincida con el dominio asignado por Render. La reescritura mantiene las peticiones y la cookie de sesión en el origen de Vercel.
 
 Verifica en el enlace público el catálogo, el inicio de sesión, el panel y la descarga del PDF. Para una recuperación enviada por correo, configura un transporte de correo accesible desde el servicio de backend. Guarda las credenciales en las variables del proveedor.
+
+## Recuperación por Gmail en la instalación local
+
+En **Mi cuenta → Olvidé mi contraseña**, escribe el correo registrado. El enlace que recibe esa dirección dura 15 minutos y permite un solo cambio.
+
+Para enviar por Gmail con Nodemailer, activa la verificación en dos pasos en la cuenta remitente y genera una contraseña de aplicación de Google. Guarda el correo y esa contraseña exclusivamente en `Backend/.env` de tu equipo. Copia la configuración de `.env.example` y usa `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_USER`, `SMTP_PASS` y `APP_ORIGIN` con la dirección donde abres Miffy Shop. Si no indicas `SMTP_FROM`, se usará `SMTP_USER`. Reinicia Node después de guardar.
+
+[Contraseñas de aplicación de Google](https://support.google.com/accounts/answer/185833)

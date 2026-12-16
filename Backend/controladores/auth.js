@@ -79,22 +79,28 @@ export async function logout(req,res){
 // PUNTO 12 — RECUPERACIÓN: usa el correo de registro y un token válido por 15 minutos.
 export async function forgot(req,res){
  const correo=email(req.body.email);
+ const smtpReady=Boolean(process.env.SMTP_HOST&&process.env.SMTP_USER&&process.env.SMTP_PASS);
  if(!validEmail(correo))return res.status(400).json({error:'Escribe un correo válido.'});
- if(!process.env.SMTP_HOST&&process.env.LOCAL_RECOVERY!=='1')return res.status(503).json({error:'La recuperación por correo aún no está configurada.'});
+ if((process.env.SMTP_HOST&&!smtpReady)||(!smtpReady&&process.env.LOCAL_RECOVERY!=='1'))return res.status(503).json({error:'La recuperación por correo aún no está configurada.'});
  const [[user]]=await pool.execute('SELECT id FROM usuarios WHERE email=?',[correo]);
  if(user){
   const raw=token(),link=(process.env.APP_ORIGIN||'http://127.0.0.1:5173')+'/?recuperar='+raw;
   await transaction(async db=>{await db.execute('SELECT id FROM usuarios WHERE id=? FOR UPDATE',[user.id]);await db.execute('DELETE FROM recuperaciones WHERE usuario=?',[user.id]);await db.execute('INSERT INTO recuperaciones VALUES(?,?,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE))',[digest(raw),user.id]);});
-  if(process.env.SMTP_HOST){
+  if(smtpReady){
    const port=Number(process.env.SMTP_PORT||587);
-   const mail=nodemailer.createTransport({host:process.env.SMTP_HOST,port,secure:port===465,auth:process.env.SMTP_USER?{user:process.env.SMTP_USER,pass:process.env.SMTP_PASS}:undefined});
-   mail.sendMail({from:process.env.SMTP_FROM,to:correo,subject:'Recupera tu cuenta Miffy Shop',text:'Enlace válido por 15 minutos: '+link}).catch(()=>console.error('No se pudo enviar el correo de recuperación.'));
+   const mail=nodemailer.createTransport({host:process.env.SMTP_HOST,port,secure:port===465,requireTLS:port!==465,connectionTimeout:10000,auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASS}});
+   mail.sendMail({
+    from:{name:'Miffy Shop',address:process.env.SMTP_FROM||process.env.SMTP_USER},
+    to:correo,subject:'Restablece tu contraseña de Miffy Shop',
+    text:'Abre este enlace para crear una nueva contraseña. Vence en 15 minutos y se puede usar una sola vez. '+link+' Si no solicitaste el cambio, ignora este mensaje.',
+    html:'<div style="font:16px Arial;color:#382541"><p style="color:#992c59;font-weight:bold">MIFFY SHOP</p><h1>Nueva contraseña</h1><p>Tu enlace vence en 15 minutos y se puede usar una sola vez.</p><p><a href="'+encodeURI(link).replaceAll('&','&amp;').replaceAll('"','&quot;')+'" style="background:#992c59;color:white;padding:12px 18px;border-radius:8px;display:inline-block">Restablecer contraseña</a></p><p>Si no solicitaste el cambio, ignora este mensaje.</p></div>'
+   }).catch(()=>console.error('No se pudo enviar el correo de recuperación.'));
   }else{
    await mkdir('.recuperacion',{recursive:true});
    await writeFile('.recuperacion/'+digest(correo).slice(0,16)+'.txt',link,{mode:0o600});
   }
  }
- res.json({mensaje:'Si existe una cuenta para ese correo, se generará un enlace válido por 15 minutos.'});
+ res.json({mensaje:smtpReady?'Si el correo está registrado, recibirás un enlace válido por 15 minutos. Revisa Recibidos y Spam.':'Si el correo está registrado, se generará un enlace válido por 15 minutos en el modo local.'});
 }
 export async function reset(req,res){
  const {token:raw,password,confirmacion}=req.body;

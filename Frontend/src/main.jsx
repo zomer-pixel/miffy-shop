@@ -35,8 +35,8 @@ function App(){
   </div></header>
   <main className="frame">
    <section className="hero"><div className="hero-copy">
-    <div className="smallcap"><span></span> COLECCIÓN ROSÉ</div>
-    <h1>Un toque<br/>de <em>rosa.</em></h1>
+    <div className="smallcap"><span></span> ROPA Y MAQUILLAJE</div>
+    <h1>Viste a tu<br/><em>manera.</em></h1>
     <p>Ropa suave, maquillaje luminoso y pequeños favoritos para hacer tuyo cada día.</p>
     <div className="hero-actions"><button className="primary" onClick={()=>go()}>Explorar colección <ArrowUpRight size={17}/></button></div>
    </div><div className="hero-photo"><img src="/img/hero.jpg" alt="Modelo con cárdigan rosa y brillo labial frambuesa"/><span aria-hidden="true">✦</span></div></section>
@@ -48,13 +48,13 @@ function App(){
     <div className="catalog-head"><div><div className="smallcap"><span></span> {loading?'LA TIENDA MIFFY':visible.length+' PRODUCTOS'}</div><h2>{onlyFavorites?'Tus favoritos':filter==='ropa'?'Ropa':filter==='maquillaje'?'Maquillaje':'Los más deseados'}</h2></div>
      <div className="tabs" aria-label="Categorías">{categories.map(([id,label])=><button key={id} className={filter===id?'active':''} aria-pressed={filter===id} onClick={()=>{setFilter(id);setOnlyFavorites(false);}}>{label}</button>)}</div>
     </div>
-    {searchOpen&&<label className="search">Buscar un producto<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Ej. gloss o cardigan" autoFocus/></label>}
+    {searchOpen&&<label className="search">Buscar un producto<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Ej. gloss o cardigan" maxLength={80} aria-describedby="search-hint" autoFocus/><small className="field-hint" id="search-hint">Escribe parte del nombre para filtrar el catálogo.</small></label>}
     {loading?<p>Cargando catálogo…</p>:failure?<p role="alert">{failure}</p>:!visible.length?<p className="empty">No hay productos para esta selección.</p>:<div className="cards">{visible.map((p,i)=><article className="product" key={p.id}>
      <div className="product-img"><img src={'/img/'+p.imagen+'.jpg'} alt={p.nombre}/>{i===0&&filter==='todos'&&<span className="product-tag">FAVORITO</span>}<button className="icon heart" aria-label={'Favorito: '+p.nombre} aria-pressed={favorite.includes(p.id)} onClick={()=>setFavorite(old=>old.includes(p.id)?old.filter(x=>x!==p.id):[...old,p.id])}><Heart size={17} fill={favorite.includes(p.id)?'currentColor':'none'}/></button></div>
      <div className="product-info"><small>{p.categoria}</small><div><h3>{p.nombre}</h3><b>{money(p.precio)}</b></div><p>{p.detalle}</p><button className="outline" disabled={!p.stock||cart[p.id]>=Math.min(p.stock,20)} onClick={()=>add(p)}>{p.stock?'Añadir a la bolsa':'Agotado'} <Plus size={15}/></button></div>
     </article>)}</div>}
    </section>
-   <section className="shop-block"><div><div className="smallcap"><span></span> FAVORITOS DE MAQUILLAJE</div><h2>Tu rutina en rosa.</h2></div><button className="outline" onClick={()=>go('maquillaje')}>Ver maquillaje <ArrowRight size={17}/></button></section>
+   <section className="shop-block"><div><div className="smallcap"><span></span> FAVORITOS DE MAQUILLAJE</div><h2>Color a tu manera.</h2></div><button className="outline" onClick={()=>go('maquillaje')}>Ver maquillaje <ArrowRight size={17}/></button></section>
   </main>
   <footer><div className="frame footer"><a href="#" className="wordmark">miffy<span>shop</span><sup>✦</sup></a><span>Ropa y maquillaje</span><button className="plain" onClick={()=>setDrawer('cuenta')}>Mi cuenta</button></div></footer>
   {notice&&<div className="toast" role="status">{notice}</div>}

@@ -8,7 +8,7 @@ const average=(days,index)=>{
 };
 
 // PUNTO 8 — GRÁFICO: React organiza los datos y Canvas 2D dibuja área, línea y selección.
-export function SalesChart({days}){
+export function SalesChart({days,demo}){
  const canvas=useRef(null);
  const [selected,setSelected]=useState(null);
  const index=selected??days.length-1;
@@ -69,7 +69,7 @@ export function SalesChart({days}){
  }
  const day=days[index];
  return <section className="sales-chart">
-  <header><div><h3>Importe diario de pedidos</h3><p>Últimos 14 días · bolivianos</p></div>{day&&<div className="chart-reading"><b>{money(day.importe)}</b><span>{shortDate(day.fecha)}</span></div>}</header>
+  <header><div><h3>{demo?'Ventas simuladas por día':'Importe diario de pedidos'}</h3><p>Últimos 14 días · bolivianos</p></div>{day&&<div className="chart-reading"><b>{money(day.importe)}</b><span>{shortDate(day.fecha)}</span></div>}</header>
   <canvas ref={canvas} onPointerMove={event=>{if(event.pointerType==='mouse')point(event);}} onClick={point} role="img" aria-label="Área de importes diarios y línea de promedio móvil"/>
   {day&&<label className="chart-date">Consultar día<input type="range" min="0" max={days.length-1} value={index} onChange={event=>setSelected(Number(event.target.value))} aria-valuetext={shortDate(day.fecha)+' '+money(day.importe)}/></label>}
   <div className="chart-legend"><span>Importe diario</span><span>Promedio de hasta 3 días</span></div>
