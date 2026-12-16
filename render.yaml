@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: miffy-shop-api
+    runtime: node
+    plan: free
+    rootDir: Backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.0
+      - key: HOST
+        value: 0.0.0.0
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: DB_TLS
+        value: "1"
+      - key: DB_NAME
+        value: defaultdb
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_CA_PEM
+        sync: false
+      - key: APP_ORIGIN
+        sync: false

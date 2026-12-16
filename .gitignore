@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+*.log
+.recuperacion/
+.local-db/
+.vercel/
+.env.*
+!.env.example
+*Acceso*.txt

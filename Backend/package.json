@@ -1,0 +1,1 @@
+{"name":"miffy-backend","private":true,"type":"module","scripts":{"start":"node --env-file-if-exists=.env index.js","admin":"node --env-file-if-exists=.env crear-admin.js"},"dependencies":{"express":"^5.1.0","helmet":"^8.0.0","mysql2":"^3.14.0","nodemailer":"^7.0.0","pdfkit":"^0.17.2","swagger-ui-dist":"^5.36.0"}}
